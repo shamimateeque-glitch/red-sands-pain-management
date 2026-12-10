@@ -11,6 +11,7 @@ import Admin from "./pages/Admin";
 import Team from "./pages/Team";
 import Resources from "./pages/Resources";
 import ScrollToTopOnNavigate from "./components/ScrollToTopOnNavigate";
+import ReviewPopup from "./components/ReviewPopup";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
       />
       <BrowserRouter>
         <ScrollToTopOnNavigate />
+        <ReviewPopup />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/treatment/:slug" element={<TreatmentDetail />} />
