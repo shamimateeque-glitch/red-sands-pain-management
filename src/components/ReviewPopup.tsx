@@ -12,20 +12,25 @@ interface PopupReview {
   href: string | null;
 }
 
-/** How long each review stays on screen, and the gap before the next one. */
-const SHOW_MS = 7000;
-const GAP_MS = 4000;
-/** Delay before the first review appears after the page loads. */
-const FIRST_DELAY_MS = 4000;
+/** When several reviews are published, how long each one shows before the next. */
+const ROTATE_MS = 7000;
+/** Length of the cross-fade between reviews inside the card. */
+const FADE_MS = 300;
+/**
+ * Delay before the first review appears once reviews have loaded. Kept just
+ * long enough for the slide-in animation to play rather than popping in.
+ */
+const FIRST_DELAY_MS = 300;
 const DISMISS_KEY = "reviewPopupDismissed";
 
 /** Pages where the popup would get in the way. */
 const HIDDEN_PATHS = ["/admin", "/auth"];
 
 /**
- * Small card in the bottom-left corner that cycles through published patient
- * reviews, one at a time: it slides in, stays for a few seconds, slides out,
- * then the next one appears. Closing it hides it for the rest of the visit.
+ * Small card in the bottom-left corner showing published patient reviews. It
+ * slides in as the page loads and stays until the visitor closes it; when
+ * several reviews are published, the text inside cross-fades from one to the
+ * next. Closing it hides it for the rest of the visit.
  *
  * Uses the same admin-managed `service_reviews` table as the service pages, so
  * it renders nothing until at least one review is published.
@@ -35,6 +40,7 @@ const ReviewPopup = () => {
   const [reviews, setReviews] = useState<PopupReview[]>([]);
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [contentShown, setContentShown] = useState(true);
   const [dismissed, setDismissed] = useState(
     () => typeof window !== "undefined" && sessionStorage.getItem(DISMISS_KEY) === "1"
   );
@@ -74,30 +80,34 @@ const ReviewPopup = () => {
     };
   }, []);
 
-  // Show / hide cycle.
+  // Slide the card in once reviews are ready; it then stays until closed.
   useEffect(() => {
     if (dismissed || hiddenHere || reviews.length === 0) {
       setVisible(false);
       return;
     }
-
-    let timer: ReturnType<typeof setTimeout>;
-
-    const show = () => {
-      setVisible(true);
-      timer = setTimeout(hide, SHOW_MS);
-    };
-    const hide = () => {
-      setVisible(false);
-      timer = setTimeout(() => {
-        setIndex((i) => (i + 1) % reviews.length);
-        show();
-      }, GAP_MS);
-    };
-
-    timer = setTimeout(show, FIRST_DELAY_MS);
+    const timer = setTimeout(() => setVisible(true), FIRST_DELAY_MS);
     return () => clearTimeout(timer);
   }, [dismissed, hiddenHere, reviews.length]);
+
+  // With more than one review, swap the text inside the card on a timer.
+  useEffect(() => {
+    if (!visible || reviews.length < 2) return;
+
+    let fadeTimer: ReturnType<typeof setTimeout>;
+    const interval = setInterval(() => {
+      setContentShown(false);
+      fadeTimer = setTimeout(() => {
+        setIndex((i) => (i + 1) % reviews.length);
+        setContentShown(true);
+      }, FADE_MS);
+    }, ROTATE_MS);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(fadeTimer);
+    };
+  }, [visible, reviews.length]);
 
   if (dismissed || hiddenHere || reviews.length === 0) return null;
 
@@ -109,7 +119,11 @@ const ReviewPopup = () => {
   };
 
   const content = (
-    <div className="flex gap-3">
+    <div
+      className={`flex gap-3 transition-opacity duration-300 motion-reduce:transition-none ${
+        contentShown ? "opacity-100" : "opacity-0"
+      }`}
+    >
       <div
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground"
         aria-hidden="true"
