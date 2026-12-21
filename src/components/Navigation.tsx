@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
+import AnnouncementBar from "@/components/AnnouncementBar";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -105,6 +106,8 @@ const Navigation = () => {
     }`;
 
   return (
+    <>
+    <AnnouncementBar />
     <nav
       className={`sticky top-0 z-50 transition-all duration-300 ${
         isScrolled
@@ -376,6 +379,7 @@ const Navigation = () => {
         </div>
       </div>
     </nav>
+    </>
   );
 };
 

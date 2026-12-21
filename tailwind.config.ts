@@ -88,10 +88,28 @@ export default {
             height: "0",
           },
         },
+        "banner-shine": {
+          "0%": { transform: "translateX(-100%)" },
+          "60%, 100%": { transform: "translateX(100%)" },
+        },
+        "banner-slide-down": {
+          from: { transform: "translateY(-100%)", opacity: "0" },
+          to: { transform: "translateY(0)", opacity: "1" },
+        },
+        "banner-ring": {
+          "0%, 70%, 100%": { transform: "rotate(0deg)" },
+          "75%": { transform: "rotate(-15deg)" },
+          "80%": { transform: "rotate(15deg)" },
+          "85%": { transform: "rotate(-10deg)" },
+          "90%": { transform: "rotate(10deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "banner-shine": "banner-shine 4s ease-in-out infinite",
+        "banner-slide-down": "banner-slide-down 0.6s ease-out both",
+        "banner-ring": "banner-ring 3s ease-in-out infinite",
       },
     },
   },
