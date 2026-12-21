@@ -4,9 +4,12 @@ import { Phone, Mail, X } from "lucide-react";
 // Edit these values to change the announcement shown at the top of every page.
 // Change `id` whenever the message changes, so visitors who closed the old one see the new one.
 const ANNOUNCEMENT = {
-  id: "contact-staff-2026",
-  phoneDisplay: "902-377-7813",
-  phoneHref: "tel:+19023777813",
+  id: "holiday-closure-2026",
+  // Closure notice; it hides itself automatically from this date (the day the clinic reopens).
+  closureMessage: "Our clinic is closed for in-person appointments until December 29.",
+  closureEndsOn: new Date(2026, 11, 29), // months are 0-based: 11 = December
+  phoneDisplay: "+1 782-377-7813",
+  phoneHref: "tel:+17823777813",
   email: "info@redsandspm.com",
 };
 
@@ -26,6 +29,8 @@ const AnnouncementBar = () => {
   });
 
   if (!isVisible) return null;
+
+  const showClosure = new Date() < ANNOUNCEMENT.closureEndsOn;
 
   const handleClose = () => {
     setIsVisible(false);
@@ -49,12 +54,13 @@ const AnnouncementBar = () => {
       />
 
       <div className="relative container mx-auto px-10 py-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center">
-        <span className="flex items-center gap-2 text-sm sm:text-base font-semibold tracking-wide">
+        <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm sm:text-base font-semibold tracking-wide">
           <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 motion-safe:animate-ping" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
           </span>
-          Patients can reach our staff
+          {showClosure && <strong className="font-extrabold">{ANNOUNCEMENT.closureMessage}</strong>}
+          <span>{showClosure ? "Patients can still reach our staff" : "Patients can reach our staff"}</span>
         </span>
         <span className="flex flex-wrap items-center justify-center gap-2">
           <a href={ANNOUNCEMENT.phoneHref} className={pillClass}>
