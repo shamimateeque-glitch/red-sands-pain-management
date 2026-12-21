@@ -6,8 +6,8 @@ import { Phone, Mail, X } from "lucide-react";
 const ANNOUNCEMENT = {
   id: "holiday-closure-2026-dec28",
   // Closure notice; it hides itself automatically from this date (the day the clinic reopens).
-  closureMessage: "Our clinic is closed for in-person appointments until December 28.",
-  closureEndsOn: new Date(2026, 11, 28), // months are 0-based: 11 = December
+  closureMessage: "Our clinic is closed for in-person appointments until December 28. We reopen on December 29.",
+  closureEndsOn: new Date(2026, 11, 29), // months are 0-based: 11 = December
   phoneDisplay: "+1 782-377-7813",
   phoneHref: "tel:+17823777813",
   email: "info@redsandspm.com",
